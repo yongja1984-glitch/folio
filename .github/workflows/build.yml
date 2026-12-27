@@ -1,0 +1,58 @@
+name: IPA 빌드
+
+# 자동으로 돌지 않습니다. Actions 탭에서 [Run workflow]를 눌렀을 때만 빌드합니다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 프로젝트 생성
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: 앱 빌드 (서명 없음)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Folio.xcodeproj \
+            -scheme Folio \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: 오류 요약
+        if: failure()
+        run: |
+          echo '### 빌드 오류' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -E "error:" build.log | sort -u | head -40 >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: IPA 만들기
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Folio.app Payload/
+          zip -qry Folio.ipa Payload
+
+      - name: 릴리스에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" Folio.ipa \
+            --target "$GITHUB_SHA" \
+            --title "Folio 빌드 ${{ github.run_number }}" \
+            --notes "Folio.ipa를 내려받아 Sideloadly로 설치하세요."
