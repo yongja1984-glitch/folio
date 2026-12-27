@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Folio</title>
+<meta name="description" content="HTML 파일을 책처럼 꺼내 보는 서가">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Folio">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="library">
+  <header>
+    <h1>Folio</h1>
+    <button class="circle" id="add" aria-label="HTML 파일 추가"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+  </header>
+  <p id="hint" hidden></p>
+  <div id="search" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>
+    <input type="search" id="query" placeholder="제목, 파일 이름" aria-label="검색" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div id="content"></div>
+</main>
+
+<section id="viewer" hidden aria-label="뷰어">
+  <div id="bar">
+    <button class="circle" id="close" aria-label="닫기"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    <div id="heading"><b></b><span></span></div>
+    <button class="circle" id="full" aria-label="전체화면"><svg viewBox="0 0 20 20"><path d="M11.500 3.500h5v5M8.500 16.500h-5v-5M16.500 3.500L11.500 8.500M3.500 16.500L8.500 11.500"/></svg></button>
+    <button class="circle" id="more" aria-label="더 보기"><svg viewBox="0 0 20 20" class="dots"><path d="M4.500 10h.01M10 10h.01M15.500 10h.01"/></svg></button>
+  </div>
+  <div id="stage"></div>
+  <button id="restore" aria-label="전체화면 끝내기" hidden><svg viewBox="0 0 20 20"><path d="M16.500 8.500h-5v-5M3.500 11.500h5v5M11.500 8.500l5-5M8.500 11.500l-5 5"/></svg></button>
+</section>
+
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="picker" accept=".html,.htm,.xhtml,text/html" multiple hidden>
+
+<script src="frame.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
